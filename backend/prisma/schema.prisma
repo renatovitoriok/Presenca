@@ -1,0 +1,41 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Pessoa {
+  id          Int          @id @default(autoincrement())
+  nome        String       @db.VarChar(150)
+  sexo        String       @db.Char(1)
+  ficha       Boolean      @default(false)
+  fantasia    Boolean      @default(false)
+  camiseta    Boolean      @default(false)
+  frequencias Frequencia[]
+
+  @@map("pessoas")
+}
+
+model Evento {
+  id          Int          @id @default(autoincrement())
+  data_evento DateTime     @db.Date
+  descricao   String       @db.VarChar(200)
+  frequencias Frequencia[]
+
+  @@map("eventos")
+}
+
+model Frequencia {
+  id        Int      @id @default(autoincrement())
+  pessoa_id Int
+  evento_id Int
+  presente  Boolean?
+
+  pessoa Pessoa @relation(fields: [pessoa_id], references: [id], onDelete: Cascade)
+  evento Evento @relation(fields: [evento_id], references: [id], onDelete: Cascade)
+
+  @@unique([pessoa_id, evento_id])
+  @@map("frequencias")
+}
